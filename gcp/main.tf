@@ -118,8 +118,22 @@ resource "random_password" "db" {
 
 # Wraps team secrets (integration and AI credentials). Losing it makes stored
 # team secrets unreadable: Secret Manager keeps its versions, back it up too.
+#
+# k1 was a random_id, whose id (the key itself, base64url) Terraform prints on
+# every plan and apply ("Refreshing state... [id=...]"), so it has been in
+# deploy output. k2 is random_bytes, whose value is sensitive and never
+# printed, and is the active key. k1 stays in the set only until the stored
+# secrets are re-wrapped:
+#   1. deploy (new secrets are wrapped with k2; old ones still unwrap);
+#   2. run `python -m configuration.rewrap` in the migration job, then
+#      `python -m configuration.rewrap --check` until it reports nothing on k1;
+#   3. remove k1 from team-wrapping-keys and this random_id, and deploy again.
 resource "random_id" "team_wrapping_key" {
   byte_length = 32
+}
+
+resource "random_bytes" "team_wrapping_key_k2" {
+  length = 32
 }
 
 # The uptime check's pass through Cloud Armor (see modules/lb).
@@ -193,7 +207,7 @@ locals {
     PS_DATABASE_NAME = module.cloudsql.database_name
     PS_DATABASE_USER = module.cloudsql.user_name
 
-    SCANSUITE_ACTIVE_WRAPPING_KEY = "k1"
+    SCANSUITE_ACTIVE_WRAPPING_KEY = "k2"
 
     CELERY_HOST = module.memorystore.host
     REDIS_PORT  = tostring(module.memorystore.port)
@@ -490,7 +504,10 @@ module "key_secrets" {
   ]
 
   values = {
-    team-wrapping-keys = jsonencode({ k1 = random_id.team_wrapping_key.b64_std })
+    team-wrapping-keys = jsonencode({
+      k1 = random_id.team_wrapping_key.b64_std
+      k2 = random_bytes.team_wrapping_key_k2.base64
+    })
   }
 
   deferred_values = {
