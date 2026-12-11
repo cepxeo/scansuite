@@ -1,6 +1,6 @@
 product=ScanSuite Teams
-release=4.8
-commit=f31188c
-built=2026-11-27T19:34:32Z
+release=4.9
+commit=b1a7f7c7
+built=2026-12-11T20:28:08Z
 images=appsec4u/teams-web, appsec4u/teams-worker, appsec4u/teams-worker-poc
 tag_format=<licence code>
