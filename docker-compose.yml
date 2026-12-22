@@ -48,7 +48,7 @@ x-logging: &default_logging
 services:
 
   nginx:
-    image: nginx
+    image: nginx:1.31
     logging: *default_logging
     volumes:
       - ./services/nginx:/etc/nginx/templates

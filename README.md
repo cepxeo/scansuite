@@ -43,8 +43,8 @@ tear it down.
 
 Where AI Pentest is installed, each AI Pentest scan runs on runners of the
 `worker_pentest` service, next to the workers that `start [workers]` sets; every
-runner is a fresh process in a run folder of its own. A large scope (more than
-four web applications or 64 addresses) is split into shards, and one scan uses
+runner is a fresh process in a run folder of its own. A larger scope (more than
+one web application or 64 addresses) is split into shards, and one scan uses
 up to `AI_PENTEST_RUNNERS_PER_SCAN` runners (default 4).
 `AI_PENTEST_MAX_RUNNERS` (default 2) is the number of `worker_pentest`
 replicas, so it caps the runners of the whole host; scans beyond it wait in the

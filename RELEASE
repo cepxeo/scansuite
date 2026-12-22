@@ -1,6 +1,6 @@
 product=ScanSuite AI
-release=5.0.0
-commit=9a7b700
-built=2026-12-04T10:52:39Z
+release=5.2.0
+commit=4065a28
+built=2026-12-22T21:39:33Z
 images=appsec4u/ai-web, appsec4u/ai-worker, appsec4u/ai-worker-pentest, appsec4u/ai-poc-runner
 tag_format=<licence code>
